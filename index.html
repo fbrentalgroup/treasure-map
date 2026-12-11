@@ -299,12 +299,29 @@ function render(){
 
 render();
 
+// Replace with the deployed Apps Script web app /exec URL.
+const SECRET7_URL = 'https://script.google.com/macros/s/AKfycbxgtHD8B_ADFVsHA97iVv3R1zCzvVd5ttNi6OAbt3DCd_4QDHd3O2XmCuqtQUZtoXfo/exec';
+let secret7Visitor;
+function trackSecret7() {
+  try {
+    if (!secret7Visitor) {
+      try {
+        secret7Visitor = localStorage.getItem('secret7-2027-id') || crypto.randomUUID();
+        localStorage.setItem('secret7-2027-id', secret7Visitor);
+      } catch (_) { secret7Visitor = secret7Visitor || crypto.randomUUID(); }
+    }
+    fetch(SECRET7_URL, {method:'POST', mode:'no-cors', body:new URLSearchParams({event:'secret7-2027',visitor:secret7Visitor}),keepalive:true}).catch(()=>{});
+  } catch (_) { /* Never interrupt the reveal. */ }
+}
+// Call trackSecret7() once each time the hidden image is actually revealed.
+
 // Track link activation without delaying or cancelling navigation.
 // Role labels identify bonus characters; personal names are not sent.
 function trackMapLink(event) {
   if (event.type === 'auxclick' && event.button !== 1) return;
   const link = event.target.closest && event.target.closest('a[data-track-event]');
   if (!link || document.body.classList.contains('editing')) return;
+  if (link.dataset.trackEvent === 'hidden_7_click') trackSecret7();
   try {
     const destination = new URL(link.href, window.location.href);
     const parameters = {
